@@ -203,7 +203,7 @@ docker compose logs -f bot
 | Bot settings (token, secrets, DB URL) | `.env` — passed to the container at runtime, never baked into the image |
 | Downloaded songs | `songs` volume → `/app/songs` |
 | User files | `user-files` volume → `/app/user_files` |
-| Database | `pgdata` volume (Postgres 16) |
+| Database | `pgdata` volume (Postgres 15) |
 
 To use your own database instead of the bundled one, set `DATABASE_URL` in `.env` (point at your host's address or another container on the same network).
 

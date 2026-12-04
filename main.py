@@ -20,6 +20,10 @@ async def start_polling(info):
 
 
 async def start_webhook(info, port):
+    if not config.WEBHOOK_URL:
+        print("❌ WEBHOOK_URL is not set. Set it in .env (e.g. https://yourdomain.com/webhook).")
+        raise SystemExit(1)
+
     async def on_startup(app):
         await bot.set_webhook(config.WEBHOOK_URL, secret_token=config.SECRET)
 

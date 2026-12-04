@@ -21,7 +21,7 @@ Telegram music-recognition bot (fork of OpenShazamBot): aiogram 3 + SQLAlchemy 2
 ## Docker
 
 - `Dockerfile`: `python:3.12-slim` + apt `ffmpeg`/`aria2` + all three async DB drivers (requirements.txt plus `aiosqlite asyncpg aiomysql`). Pre-creates `songs/` and `user_files/` (the app never creates `songs/` — see known issues). `.dockerignore` keeps `.env`, `.git`, `__pycache__`, and local runtime state out of the image.
-- `docker-compose.yml`: `bot` (polling, default), `bot-webhook` (profile `webhook`, exposes 8000), `db` (Postgres 16, `pg_isready` healthcheck, `pgdata` volume). The bot services pass `env_file: .env` and default `DATABASE_URL` to the bundled `db` service; set `DATABASE_URL` in `.env` to override. `WEBHOOK_URL` is required for the webhook profile (compose fails fast with `:?`).
+- `docker-compose.yml`: `bot` (polling, default), `bot-webhook` (profile `webhook`, exposes 8000), `db` (Postgres 15, `pg_isready` healthcheck, `pgdata` volume). The bot services pass `env_file: .env` and default `DATABASE_URL` to the bundled `db` service; set `DATABASE_URL` in `.env` to override. `WEBHOOK_URL` is only needed for the webhook profile: it interpolates as a soft default (`${WEBHOOK_URL:-}`) so polling-mode compose commands work without it, and `start_webhook` in `main.py` exits with a clear message if it's empty.
 - Compose interpolates from `.env` and the shell env; `TOKEN`/`SECRET` must be filled in or the bot fails at `get_me()`.
 
 ## Configuration & credentials
