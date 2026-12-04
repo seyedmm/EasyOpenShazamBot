@@ -303,9 +303,9 @@ class HandlersHelper:
         is_video = isinstance(media, Video) or isinstance(media, VideoNote)
         
         if is_video:
-            limit = config.DOWNLOAD_VIDEO_SIZE_IN_MG
+            limit = config.DOWNLOAD_VIDEO_SIZE_IN_MB
         else:
-            limit = config.DOWNLOAD_VOICE_SIZE_IN_MG
+            limit = config.DOWNLOAD_VOICE_SIZE_IN_MB
             
         if not limit:
             return await self.data.reply(self.bot_data.texts.not_supported)

@@ -40,7 +40,6 @@ Telegram music-recognition bot (fork of OpenShazamBot): aiogram 3 + SQLAlchemy 2
 
 ## Known issues (verified against current code)
 
-- `DOWNLOAD_*_SIZE_IN_MG` typo: `app/utils/helpers.py:306,308` and `app/services/song_process.py:68,78` reference attributes that don't exist — `app/config.py` defines `DOWNLOAD_*_SIZE_IN_MB`. Any voice/video message or generic-URL download path crashes with `AttributeError`.
 - `config.LOADING_SONG` (`app/config.py:27`) is a signed filebin URL with 60s expiry dated 2025-03-28 — long expired. Download / inline "loading" audio (`helpers.download_song`, chosen-inline-result flow) fails until replaced.
 - `Song.search` (`app/services/song_process.py:152`) writes a debug `test.json` dump to the CWD on every search.
 - `songs/` directory is never created (only `user_files/` gets `makedirs`) — first `YtDownload` write fails with `FileNotFoundError`.

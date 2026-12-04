@@ -66,7 +66,7 @@ class YtDownload():
     
     @staticmethod
     async def download_audio_from_url(url, path):
-        if not YtDownload.is_supported(url) or config.DOWNLOAD_URL_SIZE_IN_MG == 0:
+        if not YtDownload.is_supported(url) or config.DOWNLOAD_URL_SIZE_IN_MB == 0:
             return None
         
         loop = asyncio.get_running_loop()
@@ -77,7 +77,7 @@ class YtDownload():
             'quiet': True,
             'no_warnings': True,
             'noplaylist': True,
-            'max_filesize': config.DOWNLOAD_URL_SIZE_IN_MG * 1024 * 1024,
+            'max_filesize': config.DOWNLOAD_URL_SIZE_IN_MB * 1024 * 1024,
             'postprocessors': [{
                 'key': 'FFmpegExtractAudio',
                 'preferredcodec': 'm4a',
