@@ -13,6 +13,7 @@ Telegram music-recognition bot (fork of OpenShazamBot): aiogram 3 + SQLAlchemy 2
 - System binaries: `ffmpeg` (audio extract/transcode) and `aria2c` (yt-dlp `external_downloader` in `app/services/song_process.py:40`) — both are in the README install section.
 - `yt-dlp` is date-pinned (correct practice — YouTube extractors break often); keep that pin fresh or song downloads degrade.
 - **Always run from the repo root.** `app/config.py` reads `app/data/default_texts.json` CWD-relative at import, and the app writes `songs/`, `user_files/`, `app.log`, and `test.json` into the CWD.
+- All outbound HTTP honors the `http_proxy`/`https_proxy`/`no_proxy` env vars: `app/utils/proxy.py` resolves them for aiogram (via `aiohttp-socks`), shazamio, and yt-dlp/aria2c; httpx (song.link covers) and requests (ytmusicapi) honor them natively.
 - Run: `python main.py -p` (polling, local dev) or `python main.py -w --port 8000` (webhook; production-only, needs public HTTPS + reverse proxy).
 - Tables are auto-created at startup by `Base.metadata.create_all` in `main.py`. There is **no alembic/migrations** — schema changes require dropping/recreating the DB or manual SQL.
 - Webhook mode reads `WEBHOOK_URL` / `WEBHOOK_PATH` from **`app/config.py` (hardcoded, not env vars)** — both must be set there (empty `WEBHOOK_PATH` breaks aiohttp route registration); the webhook secret is `SECRET` from `.env`.

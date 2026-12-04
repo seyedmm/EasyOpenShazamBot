@@ -4,8 +4,9 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from aiogram.client.telegram import TelegramAPIServer
 from app.config import config
+from app.utils.proxy import get_proxy
 
-bot_session = AiohttpSession()
+bot_session = AiohttpSession(proxy=get_proxy(f"https://{config.BASE}/"))
 bot_session.api = TelegramAPIServer(base=f"https://{config.BASE}" + "/bot{token}/{method}", 
                                     file=f"https://{config.BASE}" + "/file/bot{token}/{path}")
 

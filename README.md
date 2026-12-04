@@ -172,6 +172,15 @@ config = Config()
 To modify default bot responses, edit the `app/data/default_texts.json` file.
 It contains a dictionary where keys represent language codes (e.g., `en`, `fr`, `de`), and values store response texts.
 
+### 🌐 Proxy
+
+All outbound requests (Telegram API, Shazam, YouTube Music, and file downloads) honor the standard `http_proxy` / `https_proxy` environment variables, and `no_proxy` is respected. Example:
+
+```sh
+export https_proxy="http://127.0.0.1:7890"
+python main.py -p
+```
+
 ---
 
 ## 🚀 Running the Bot

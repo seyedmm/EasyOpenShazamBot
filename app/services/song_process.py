@@ -11,6 +11,7 @@ from functools import partial
 from ytmusicapi import YTMusic
 
 from app.config import config
+from app.utils.proxy import get_proxy
 
 
 class YtDownload():
@@ -21,7 +22,9 @@ class YtDownload():
 
     async def download_audio_from_id(self, video_id):
         loop = asyncio.get_running_loop()
+        video_url = f'https://www.youtube.com/watch?v={video_id}'
         ydl_opts = {
+            'proxy': get_proxy(video_url),
             'format': 'bestaudio[ext=m4a]',
             'outtmpl': self.path,
             'no_warnings': True,
@@ -47,7 +50,6 @@ class YtDownload():
         }
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            video_url = f'https://www.youtube.com/watch?v={video_id}'
             download_func = partial(ydl.download, [video_url])
             await loop.run_in_executor(None, download_func)
     
@@ -69,6 +71,7 @@ class YtDownload():
         
         loop = asyncio.get_running_loop()
         ydl_opts = {
+            'proxy': get_proxy(url),
             'format': 'bestaudio/best',
             'outtmpl': path.split(".")[0],
             'quiet': True,
@@ -118,7 +121,7 @@ class Song:
     @staticmethod
     async def recognize(file_path, delete=True):
         shazam = Shazam()
-        result = await shazam.recognize(file_path)
+        result = await shazam.recognize(file_path, proxy=get_proxy("https://amp.shazam.com/"))
         
         if delete:
             os.remove(file_path)
