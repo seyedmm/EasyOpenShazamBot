@@ -66,7 +66,8 @@ brew install ffmpeg
 # On Windows (scoop):
 scoop install ffmpeg
 
-# Install aria2 (required — yt-dlp uses aria2c as the external downloader for song files)
+# Install aria2 (optional — yt-dlp uses aria2c as the external downloader for song files
+# when it is installed, and falls back to its built-in downloader otherwise)
 # On Debian/Ubuntu:
 sudo apt install aria2
 
@@ -185,7 +186,7 @@ python main.py -p
 
 ## 🐳 Docker Deployment
 
-Docker Compose runs the bot with a bundled PostgreSQL — no system packages needed, the image already includes Python 3.12, `ffmpeg`, and `aria2c`.
+Docker Compose runs the bot with a bundled PostgreSQL — no system packages needed, the image already includes Python 3.12 and `ffmpeg` (static build, no apt in the image).
 
 ```sh
 # 1. Fill in TOKEN (and SECRET) in the .env file

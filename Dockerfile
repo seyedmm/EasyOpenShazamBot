@@ -1,18 +1,32 @@
 # Python 3.10-3.13 only: the pinned deps (shazamio 0.8.0 -> pydantic 2.9.2, aiogram -> aiohttp <3.12)
 # have no Python 3.14 wheels and fail to build from source. See requirements.txt.
+#
+# No apt in this image: ffmpeg is a pinned static build fetched from GitHub,
+# so the build never downloads the Debian package index.
 # Images are pulled from the hub.hamdocker.ir Docker Hub mirror (official images live under library/)
 FROM hub.hamdocker.ir/library/python:3.12-slim
+
+ARG TARGETARCH=amd64
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
-# System binaries:
-#   ffmpeg - audio extraction/transcoding
-#   aria2  - aria2c, the yt-dlp external downloader for song files
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ffmpeg aria2 \
-    && rm -rf /var/lib/apt/lists/*
+# Static ffmpeg binary (pinned release, GPL build = same codec coverage as distro packages),
+# used by:
+#   - song_process.Song.extract_audio_from_video (ffmpeg-python, video -> mp3 for recognition)
+#   - yt-dlp's FFmpegExtractAudio postprocessor (link downloads -> m4a)
+# If the asset is ever removed from the "latest" release tag, bump the version in both URLs.
+RUN case "${TARGETARCH}" in \
+        amd64) url="https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz" ;; \
+        arm64) url="https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linuxarm64-gpl-8.1.tar.xz" ;; \
+        *) echo "unsupported TARGETARCH: ${TARGETARCH}" >&2 && exit 1 ;; \
+    esac \
+    && python -c "import sys, urllib.request; urllib.request.urlretrieve(sys.argv[1], sys.argv[2])" \
+        "$url" /tmp/ffmpeg.tar.xz \
+    && tar xJf /tmp/ffmpeg.tar.xz -C /tmp \
+    && install -m755 /tmp/ffmpeg-*/bin/ffmpeg /usr/local/bin/ffmpeg \
+    && rm -rf /tmp/ffmpeg.tar.xz /tmp/ffmpeg-*
 
 WORKDIR /app
 

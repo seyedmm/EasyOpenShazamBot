@@ -1,4 +1,5 @@
 import json
+import shutil
 import tempfile
 import time
 import ffmpeg
@@ -40,8 +41,6 @@ class YtDownload():
                 'Accept-Language': 'en-us,en;q=0.5',
                 'Sec-Fetch-Mode': 'navigate'
             },
-            'external_downloader': 'aria2c',
-            'external_downloader_args': ['-x', '8', '-s', '8', '-k', '1M'],
             'geo_bypass': False,
             'noprogress': True,
             'nopart': True,
@@ -49,6 +48,12 @@ class YtDownload():
             'player_skip': ['web', 'ios', 'm3u8'],
             'extractor_args': {'youtube': {'player_client': ['tv']}}
         }
+        
+        # aria2c, when installed, downloads in 8 parallel connections;
+        # otherwise yt-dlp falls back to its built-in downloader.
+        if shutil.which("aria2c"):
+            ydl_opts['external_downloader'] = 'aria2c'
+            ydl_opts['external_downloader_args'] = ['-x', '8', '-s', '8', '-k', '1M']
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             download_func = partial(ydl.download, [video_url])
