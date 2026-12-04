@@ -1,6 +1,7 @@
 # Python 3.10-3.13 only: the pinned deps (shazamio 0.8.0 -> pydantic 2.9.2, aiogram -> aiohttp <3.12)
 # have no Python 3.14 wheels and fail to build from source. See requirements.txt.
-FROM python:3.12-slim
+# Images are pulled from the hub.hamdocker.ir Docker Hub mirror (official images live under library/)
+FROM hub.hamdocker.ir/library/python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

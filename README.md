@@ -11,7 +11,7 @@
     <img src="https://img.shields.io/badge/Python-3.10-306998?style=flat&logo=python&logoColor=white" alt="Python"/>
     <img src="https://img.shields.io/badge/Aiogram-3.x-00A9FF?style=flat&logo=telegram&logoColor=white" alt="Aiogram"/>
     <img src="https://img.shields.io/badge/SQLAlchemy-ORM-443E36?style=flat&logo=python&logoColor=white" alt="SQLAlchemy"/>
-    <img src="https://img.shields.io/badge/PostgreSQL-12-336791?style=flat&logo=postgresql&logoColor=white" alt="PostgreSQL"/>
+    <img src="https://img.shields.io/badge/PostgreSQL-15-336791?style=flat&logo=postgresql&logoColor=white" alt="PostgreSQL"/>
     <img src="https://img.shields.io/github/license/enalite/openshazambot?style=flat&logo=github&logoColor=white" alt="License"/>
 </div>
 

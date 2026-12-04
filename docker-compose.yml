@@ -46,7 +46,7 @@ services:
 
   # Bundled PostgreSQL - only used when DATABASE_URL in .env is unset
   db:
-    image: postgres:15-alpine
+    image: hub.hamdocker.ir/library/postgres:15-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-shazam}
