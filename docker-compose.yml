@@ -1,0 +1,66 @@
+# EasyOpenShazamBot
+#
+#   Polling (default):  docker compose up -d --build
+#   Webhook:            docker compose --profile webhook up -d --build
+#                       (requires WEBHOOK_URL in .env, e.g. https://yourdomain.com/webhook)
+#
+# All settings come from .env (see the examples there). Fill in TOKEN before starting.
+
+name: easyopenshazambot
+
+# Config shared by both bot services
+x-bot-base: &bot-base
+  build: .
+  image: easyopenshazambot
+  restart: unless-stopped
+  env_file: .env
+  volumes:
+    - songs:/app/songs
+    - user-files:/app/user_files
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  # Polling mode (default)
+  bot:
+    <<: *bot-base
+    command: ["python", "main.py", "-p"]
+    environment:
+      # Leave DATABASE_URL unset in .env to use the bundled Postgres below.
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://shazam:shazam@db:5432/shazam}
+      ADMIN: ${ADMIN:-1000000}
+
+  # Webhook mode - needs a public HTTPS URL (reverse proxy in front of the container)
+  bot-webhook:
+    <<: *bot-base
+    profiles: ["webhook"]
+    command: ["python", "main.py", "-w", "--port", "8000"]
+    ports:
+      - "${WEBHOOK_PORT:-8000}:8000"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://shazam:shazam@db:5432/shazam}
+      ADMIN: ${ADMIN:-1000000}
+      WEBHOOK_URL: ${WEBHOOK_URL:?set WEBHOOK_URL in .env for webhook mode, e.g. https://yourdomain.com/webhook}
+      WEBHOOK_PATH: ${WEBHOOK_PATH:-/webhook}
+
+  # Bundled PostgreSQL - only used when DATABASE_URL in .env is unset
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-shazam}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-shazam}
+      POSTGRES_DB: ${POSTGRES_DB:-shazam}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  pgdata:
+  songs:
+  user-files:

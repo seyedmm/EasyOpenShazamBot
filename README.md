@@ -116,8 +116,8 @@ Change variables of the `.env` file in the root directory and define the require
 
 ```ini
 # Database Connection URL
-DATABASE_URL=sqlite+aiosqlite:///database.db  # Default SQLite database
-
+# Leave unset when using Docker Compose (the bundled Postgres service is used)
+# DATABASE_URL=sqlite+aiosqlite:///database.db
 # DATABASE_URL=postgresql+asyncpg://user:password@localhost/db_name
 # DATABASE_URL=mysql+aiomysql://user:password@localhost/db_name
 
@@ -127,6 +127,8 @@ SECRET=your_webhook_secret
 # Telegram Bot Token
 TOKEN=your_bot_token_here
 ```
+
+Optional variables documented in the committed `.env`: `WEBHOOK_URL`, `WEBHOOK_PATH`, `WEBHOOK_PORT` (webhook mode) and `ADMIN` (admin panel user ID).
 
 ### ⚡ Additional Settings
 
@@ -148,8 +150,8 @@ class Config:
 
     # Telegram API configurations
     BASE = "api.telegram.org"
-    WEBHOOK_URL = ""  # Example: https://yourdomain.com/webhook
-    WEBHOOK_PATH = ""  # Example: /webhook
+    WEBHOOK_URL = os.getenv("WEBHOOK_URL", "")  # Example: https://yourdomain.com/webhook
+    WEBHOOK_PATH = os.getenv("WEBHOOK_PATH", "")  # Example: /webhook
     
     # Placeholder audio file for loading state
     LOADING_SONG = "https://s3.filebin.net/filebin/c08376ec0ac682f9575943f68e78dcf61f5a9c9d6b3bc9f9ccb3420a72a53f63/0f0217efbd0328b4c312f8bc31ffe13449d5f3bd401ed2533c3b56e7199b8f6f?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=7pMj6hGeoKewqmMQILjm%2F20250328%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20250328T233625Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&response-cache-control=max-age%3D60&response-content-disposition=filename%3D%22clear-silent-track.mp3%22&response-content-type=audio%2Fmpeg&X-Amz-Signature=dbefa68d24d1295f89e235e9b79ac43ab0706f53540a7a88a3a800e2b7848446"
@@ -158,7 +160,7 @@ class Config:
     COOKIES_PATH = None
     
     # Telegram Admin User ID (for bot management)
-    ADMIN = 1000000  # Replace with actual admin ID
+    ADMIN = int(os.getenv("ADMIN", "1000000"))  # Replace with actual admin ID
 
     # Load default bot response texts from JSON
     with open(os.path.join("app", "data", "default_texts.json")) as f:
@@ -180,6 +182,40 @@ All outbound requests (Telegram API, Shazam, YouTube Music, and file downloads) 
 export https_proxy="http://127.0.0.1:7890"
 python main.py -p
 ```
+
+---
+
+## 🐳 Docker Deployment
+
+Docker Compose runs the bot with a bundled PostgreSQL — no system packages needed, the image already includes Python 3.12, `ffmpeg`, and `aria2c`.
+
+```sh
+# 1. Fill in TOKEN (and SECRET) in the .env file
+# 2. Build and start (polling mode)
+docker compose up -d --build
+
+# Follow the logs
+docker compose logs -f bot
+```
+
+| What | Where |
+|------|-------|
+| Bot settings (token, secrets, DB URL) | `.env` — passed to the container at runtime, never baked into the image |
+| Downloaded songs | `songs` volume → `/app/songs` |
+| User files | `user-files` volume → `/app/user_files` |
+| Database | `pgdata` volume (Postgres 16) |
+
+To use your own database instead of the bundled one, set `DATABASE_URL` in `.env` (point at your host's address or another container on the same network).
+
+### 🌍 Webhook Mode with Docker
+
+Webhook mode needs a public HTTPS URL behind a reverse proxy (see the *Webhook Mode* section below). Set `WEBHOOK_URL` in `.env`, then start with the `webhook` profile:
+
+```sh
+docker compose --profile webhook up -d --build
+```
+
+Host port `8000` is exposed for your reverse proxy (change it with `WEBHOOK_PORT` in `.env`).
 
 ---
 
