@@ -65,7 +65,19 @@ brew install ffmpeg
 
 # On Windows (scoop):
 scoop install ffmpeg
+
+# Install aria2 (required — yt-dlp uses aria2c as the external downloader for song files)
+# On Debian/Ubuntu:
+sudo apt install aria2
+
+# On macOS (using Homebrew):
+brew install aria2
+
+# On Windows (scoop):
+scoop install aria2
 ```
+
+> **⚠️ Python version:** Python **3.10–3.13** is required. Python **3.14 does NOT work**: the pinned dependencies (`shazamio==0.8.0` → `pydantic==2.9.2`/`pydantic-core`, and `aiogram==3.19.0` → `aiohttp<3.12`) have no Python 3.14 wheels and fail to build from source.
 
 ## ⚙️ Configuration
 

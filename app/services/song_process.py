@@ -7,7 +7,6 @@ import yt_dlp
 import httpx
 import asyncio
 import os
-import eyed3
 from functools import partial
 from ytmusicapi import YTMusic
 

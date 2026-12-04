@@ -1,10 +1,11 @@
-fastapi==0.115.12
+# Requires Python 3.10-3.13 (pinned deps have no Python 3.14 wheels and fail to build from source)
 aiogram==3.19.0
+aiohttp==3.11.18
 SQLAlchemy==2.0.40
+# shazamio 1.x changed its API (no raw-dict matches/track responses); code depends on the 0.x API — do not upgrade
 shazamio==0.8.0
 ffmpeg-python==0.2.0
-yt-dlp==2025.3.27
-eyed3==0.9.7
+yt-dlp==2026.11.23
 ytmusicapi==1.10.2
 httpx[http2]==0.28.1
 python-dotenv==1.1.0
