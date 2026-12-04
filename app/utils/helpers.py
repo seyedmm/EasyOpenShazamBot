@@ -10,7 +10,7 @@ import httpx
 from sqlalchemy import select
 from aiogram.types import (
     CallbackQuery, Message, VideoNote, Video, InlineQuery, FSInputFile, URLInputFile,
-    InlineQueryResultArticle, InputTextMessageContent, InputMediaAudio
+    InlineQueryResultArticle, InputTextMessageContent
 )
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.dialects.postgresql import insert
@@ -477,22 +477,22 @@ class HandlersHelper:
             )
         
         keyboard = inlines.music_lyrics(song_id)
-        sent_msg = await self.data.message.answer_audio(
-            config.LOADING_SONG,
-            caption=self.bot_data.texts.song_loading,
+        sent_msg = await self.data.message.answer(
+            self.bot_data.texts.song_loading,
             reply_markup=keyboard
         )
         
         file_path = await self.music_download(song)
         
-        msg = await sent_msg.edit_media(
-            media=InputMediaAudio(
-                media=FSInputFile(file_path), caption=caption, title=song.title,
-                performer=', '.join([artist['name'] for artist in song.artists]),
-                thumbnail=URLInputFile(song.photo)
-            ),
+        msg = await self.data.message.reply_audio(
+            FSInputFile(file_path),
+            caption=caption,
+            title=song.title,
+            performer=', '.join([artist['name'] for artist in song.artists]),
+            thumbnail=URLInputFile(song.photo),
             reply_markup=keyboard
         )
+        await sent_msg.delete()
         
         song.file_id = msg.audio.file_id
         await self.db.commit()

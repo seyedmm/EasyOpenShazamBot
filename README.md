@@ -153,8 +153,6 @@ class Config:
     WEBHOOK_URL = os.getenv("WEBHOOK_URL", "")  # Example: https://yourdomain.com/webhook
     WEBHOOK_PATH = os.getenv("WEBHOOK_PATH", "")  # Example: /webhook
     
-    # Placeholder audio file for loading state
-    LOADING_SONG = "https://s3.filebin.net/filebin/c08376ec0ac682f9575943f68e78dcf61f5a9c9d6b3bc9f9ccb3420a72a53f63/0f0217efbd0328b4c312f8bc31ffe13449d5f3bd401ed2533c3b56e7199b8f6f?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=7pMj6hGeoKewqmMQILjm%2F20250328%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20250328T233625Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&response-cache-control=max-age%3D60&response-content-disposition=filename%3D%22clear-silent-track.mp3%22&response-content-type=audio%2Fmpeg&X-Amz-Signature=dbefa68d24d1295f89e235e9b79ac43ab0706f53540a7a88a3a800e2b7848446"
     
     # Path for storing session cookies (if needed)
     COOKIES_PATH = None

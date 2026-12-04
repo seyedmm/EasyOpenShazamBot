@@ -27,7 +27,7 @@ Telegram music-recognition bot (fork of OpenShazamBot): aiogram 3 + SQLAlchemy 2
 ## Configuration & credentials
 
 - `DATABASE_URL`, `SECRET`, `TOKEN`, `WEBHOOK_URL`, `WEBHOOK_PATH`, and `ADMIN` come from env vars (python-dotenv reads `.env`; real env vars win). Everything else — size limits, `IS_GENERIC_URL_OK` — is hardcoded in `app/config.py`; edit it there, not env.
-- `.env` is **git-tracked** (there is no `.gitignore` in this repo) but **excluded from the Docker image** via `.dockerignore` — compose passes it to the container at runtime. Never commit a real bot token or webhook secret into it.
+- `.env` is **git-tracked** (`.gitignore` exists but intentionally does not list it) but **excluded from the Docker image** via `.dockerignore` — compose passes it to the container at runtime. Never commit a real bot token or webhook secret into it.
 
 ## Architecture
 
@@ -40,9 +40,7 @@ Telegram music-recognition bot (fork of OpenShazamBot): aiogram 3 + SQLAlchemy 2
 
 ## Known issues (verified against current code)
 
-- `config.LOADING_SONG` (`app/config.py:27`) is a signed filebin URL with 60s expiry dated 2025-03-28 — long expired. Download / inline "loading" audio (`helpers.download_song`, chosen-inline-result flow) fails until replaced.
 - `Song.search` (`app/services/song_process.py:152`) writes a debug `test.json` dump to the CWD on every search.
-- `songs/` directory is never created (only `user_files/` gets `makedirs`) — first `YtDownload` write fails with `FileNotFoundError`.
 - `app/filters.py:1` imports `BaseFilter` from `tracemalloc`, not `aiogram.filters`. Works today only because aiogram invokes filters as plain callables — a trap when adding filters.
 - `PostgresStorage.set_state` (`app/utils/state.py:17`) does `state.state if state else None` — only works because every current caller passes a `State` object; passing a state-name string crashes it.
 - Module-level `client = httpx.AsyncClient(http2=True, timeout=1)` in `app/utils/helpers.py:26` is dead code — don't reuse it (1s timeout, never closed).

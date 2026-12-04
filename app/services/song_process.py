@@ -18,6 +18,7 @@ class YtDownload():
     def __init__(self, data):
         self.data = data
         self.name = data["title"].replace("/", "-").replace(" ", "_").replace(".", "").lower()
+        os.makedirs("songs", exist_ok=True)
         self.path = f"songs/{self.name}_{int(time.time())}.m4a"
 
     async def download_audio_from_id(self, video_id):

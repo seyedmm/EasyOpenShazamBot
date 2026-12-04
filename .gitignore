@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Local runtime state (written to the CWD by the app)
+app.log
+database.db
+user_files/
+songs/
+test.json
+
+# Note: .env is intentionally NOT ignored - it is tracked in git with placeholder
+# values only. Never commit a real bot token or webhook secret into it.
